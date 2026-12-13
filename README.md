@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VoiceDocu
 
-## Getting Started
+話すだけで書類が作成できるWebアプリ（ヒヤリハット報告書特化版）
 
-First, run the development server:
+<!-- デプロイ完了後、ここにトップ画面や音声入力画面のスクリーンショットを貼ると分かりやすくなります -->
+<!-- ![VoiceDocu Demo](./public/demo.png) -->
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 公開URL・関連リンク
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **アプリURL**:未定
+- **デザイン（Figma）**: [VoiceDocu デザイン](https://www.figma.com/design/32poSd8aOrVjgxy5ZXjDG2/VoiceDocu-%E3%83%87%E3%82%B6%E3%82%A4%E3%83%B3?node-id=0-1&t=16gx7W0E8qN3FYEX-1)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 概要・開発背景
 
-## Learn More
+### 解決したい課題
+現場作業員は作業の合間や移動中に報告書を作成する機会が多いものの、スマートフォンでの手入力は手間がかかり、入力ミスや報告漏れの原因になりやすいという課題があります。
 
-To learn more about Next.js, take a look at the following resources:
+**VoiceDocu** は、スマホに向かって話すだけでAIが内容を整理し、ヒヤリハット報告書として自動生成・管理できるアプリケーションです。現場での書類作成の手間と入力ミスを削減することを目的としています。
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### ターゲットユーザーと利用シーン
+- **ターゲット**: 現場作業員
+- **利用シーン**: 移動中や作業現場で、スマホに向かって報告内容を音声入力し、その場で帳票の下書きを自動作成・登録する
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## 主な機能
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### コア機能（実装対象）
+- **音声入力・帳票自動生成**: Web Speech APIによる音声文字起こしと、OpenAI API（ChatGPT）を活用したヒヤリハット報告書の自動生成（JSON形式での構造化・要約）
+- **テキスト修正**: 生成された帳票内容の確認・手動編集
+- **帳票のCRUD操作**: 作成した帳票データの新規登録・一覧表示・詳細表示・編集・削除
+- **ユーザー認証**: Supabase Authを利用した新規登録・ログイン・ログアウト機能
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 追加機能（順次実装予定）
+- PDF形式での帳票出力・ダウンロード
+- キーワード検索・日付フィルタ機能
+- 帳票テンプレート選択機能・下書き保存機能
+
+### 今後の展望
+- チーム内での帳票共有・共同編集機能
+- 蓄積データをもとにしたヒヤリハット分析機能
+
+---
+
+## 画面一覧
+
+1. **トップページ**: サービス概要・導線
+2. **ログイン・新規登録画面**: ユーザー認証
+3. **帳票一覧画面**: 登録済みヒヤリハット報告書の一覧表示
+4. **帳票詳細画面**: 選択した報告書の閲覧・削除
+5. **音声入力・帳票作成フォーム**: 音声録音・文字起こし・AIによる帳票自動生成・登録
+6. **帳票編集画面**: 既存報告書の修正・更新
+
+---
+
+## 技術スタックと選定理由
+
+| カテゴリ | 採用技術 | 選定理由 |
+| :--- | :--- | :--- |
+| フロントエンド | Next.js (React) / TypeScript | Web Speech APIなどの音声認識APIと連携しやすく、SSR/SSGを活用した高速なUI構築が可能なため |
+| スタイリング | Tailwind CSS | 現場でのスマホ利用を前提としたレスポンシブデザインを、迅速かつ統一感をもって構築できるため |
+| バックエンド・DB・認証 | Supabase | ユーザー認証（Supabase Auth）とPostgreSQLデータベースをまとめて手軽に構築でき、RLSによる安全なデータ制御が可能なため |
+| 音声認識・AI生成 | Web Speech API / OpenAI API | ブラウザ標準機能で手軽に音声文字起こしを行い、ChatGPTのAPIで口語を構造化された帳票データへ変換するため |
+| インフラ・デプロイ | Vercel | GitHubへのpushだけで自動ビルド・デプロイが可能であり、短期間の開発サイクルに適しているため |
+
+---
