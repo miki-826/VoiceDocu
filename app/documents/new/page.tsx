@@ -56,33 +56,33 @@ export default function NewDocument() {
           )}
 
         {/* コントロール */}
-        <section className="rounded-xl border p-4">
+        <section className="rounded-xl border-2 border-gray-500  p-4 ">
           <h2 className="mb-3 font-semibold">コントロール</h2>
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={startListening}
               disabled={!browserSupportsSpeechRecognition || listening}
-              className="rounded-lg bg-black px-4 py-2 text-white disabled:opacity-50"
+              className="bg-blue-500 text-white py-2 px-4 rounded-md shadow hover:bg-blue-600"
             >
               開始
             </button>
             <button
               onClick={stopListening}
               disabled={!browserSupportsSpeechRecognition || !listening}
-              className="rounded-lg bg-gray-800 px-4 py-2 text-white disabled:opacity-50"
+              className="bg-blue-500 text-white py-2 px-4 rounded-md shadow hover:bg-blue-600"
             >
               停止
             </button>
             <button
               onClick={abortListening}
               disabled={!browserSupportsSpeechRecognition || !listening}
-              className="rounded-lg bg-gray-600 px-4 py-2 text-white disabled:opacity-50"
+              className="bg-blue-500 text-white py-2 px-4 rounded-md shadow hover:bg-blue-600"
             >
               中断
             </button>
             <button
               onClick={resetTranscript}
-              className="rounded-lg border px-4 py-2"
+              className="bg-white-500 text-black py-2 px-4 rounded-md shadow hover:bg-gray-600"
             >
               クリア
             </button>
@@ -90,9 +90,6 @@ export default function NewDocument() {
 
           {/* ステータス表示 */}
           <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-            <span className="rounded-full border px-3 py-1">
-              状態: <strong>{status}</strong>
-            </span>
             <span
               className={
                 "rounded-full px-3 py-1 " +
@@ -101,7 +98,7 @@ export default function NewDocument() {
                   : "bg-gray-100 text-gray-600")
               }
             >
-              {listening ? "リスニング中" : "⏸ 待機中"}
+              {listening ? "リスニング中" : "待機中"}
             </span>
             <span className="text-gray-500">Lang: {lang}</span>
           </div>
@@ -114,20 +111,91 @@ export default function NewDocument() {
         </section>
 
         {/* 結果 */}
-        <section className="rounded-xl border p-4">
+        <section className="rounded-xl border-2 border-gray-500 p-4">
           <h2 className="mb-3 font-semibold">結果（Transcript）</h2>
           <textarea
-            className="h-40 w-full resize-none rounded-lg border p-3 font-mono text-sm"
+            className="h-40 w-full resize-none rounded-lg border-2 border-gray-500 p-3 font-mono text-sm"
             value={transcript}
             readOnly
             placeholder="ここに文字起こし結果が表示されます…"
           />
         </section>
-
-        <footer className="text-xs text-gray-500">
-          ※ マイク権限が必要です。HTTPS での動作を推奨します（localhostは可）。
-        </footer>
+          <div className="flex items-center gap-4 justify-between">
+            <p className="text-xs text-gray-500">
+              ※ マイク権限が必要です。HTTPS での動作を推奨します（localhostは可）。
+            </p>
+            <button className="bg-blue-500 text-white py-2 px-4 rounded-md shadow hover:bg-blue-600">
+              帳票にする
+            </button>
+        </div>
       </div>
+
+      {/* 帳票入力欄 */}
+        <section className="rounded-xl border-2 border-gray-500 p-4 flex flex-col gap-4">
+          <div>
+            <h2 className="mb-1 font-semibold">タイトル</h2>
+            <input
+            className="input w-full"
+            placeholder="タイトル"
+            type={"text"}
+            />
+            </div>
+
+          <div>
+          <h2 className="mb-1 font-semibold">発生日</h2>
+          <input
+            className="input w-full"
+            placeholder="発生日"
+            type={"text"}
+            />
+          </div>
+
+          <div>
+          <h2 className="mb-1 font-semibold">発生場所</h2>
+          <input
+            className="input w-full"
+            placeholder="発生場所"
+            type={"text"}
+            />
+          </div>
+        
+          <div>
+          <h2 className="mb-1 font-semibold">発生内容</h2>
+          <input
+            className="input w-full"
+            placeholder="発生内容"
+            type={"text"}
+            />
+          </div>
+
+
+          <div>
+          <h2 className="mb-1 font-semibold">原因</h2>
+          <input
+            className="input w-full"
+            placeholder="原因"
+            type={"text"}
+            />
+          </div>
+
+          <div>
+          <h2 className="mb-1 font-semibold">対策する</h2>
+          <input
+            className="input w-full"
+            placeholder="対策する"
+            type={"text"}
+            />
+          </div>
+
+          <div className="flex justify-end gap-2">      
+            <button
+              className="bg-blue-500 text-white py-2 px-4 rounded-md shadow hover:bg-blue-600">
+              保存する
+            </button>          
+            </div>
+
+        </section>
+
     </div>
   );
 }

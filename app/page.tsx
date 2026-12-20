@@ -8,7 +8,9 @@ export default function Home() {
       
   <div className="bg-white p-8 rounded-lg shadow-lg w-96">
     <h2 className="text-2xl font-bold mb-6 text-center text-gray-800">ログイン</h2>
-    <p>初めて使う方は、新規登録</p>
+
+    <p className="block text-sm text-gray-900 mb-4">初めて使う方は、<a href = "/signup" className="text-blue-700"> 新規登録 </a></p>
+
     <form action="#" method="POST">
       <div className="mb-4">
         <label htmlFor="email" className="block text-sm font-medium text-gray-700">メールアドレス</label>
