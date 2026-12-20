@@ -1,8 +1,9 @@
 "use client";
-
 import { useState, useMemo } from "react";
 import { useSpeechRecognition } from "@/src/hooks/useSpeechRecognition";
 import type { SpeechRecognitionOptions } from "@/src/types/SpeechRecognition";
+
+
 
 export default function NewDocument() {
   // UI から渡すオプション（必要最低限）
@@ -10,6 +11,37 @@ export default function NewDocument() {
   const silenceTimeoutMs = 3000;
   const maxListeningMs = 60000;
 
+
+  //文字起こしデータの送信 
+    const generateReport = async () => {
+    const response = await fetch("/api/generate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain",
+      },
+      body: transcript,
+    });
+
+    if (!response.ok) {
+      throw new Error("帳票の生成に失敗しました");
+    }
+
+    const data = await response.json();
+    setDocument(data);
+    console.log(data);
+  };
+
+
+    const [document, setDocument] = useState({
+      title: "",
+      incident_date: "",
+      location: "",
+      incident: "",
+      cause: "",
+      countermeasure: "",
+  });
+
+  // 音声認識設定
   const options = useMemo<SpeechRecognitionOptions>(
     () => ({
       lang,
@@ -124,7 +156,9 @@ export default function NewDocument() {
             <p className="text-xs text-gray-500">
               ※ マイク権限が必要です。HTTPS での動作を推奨します（localhostは可）。
             </p>
-            <button className="bg-blue-500 text-white py-2 px-4 rounded-md shadow hover:bg-blue-600">
+            <button 
+            onClick={generateReport}
+            className="bg-blue-500 text-white py-2 px-4 rounded-md shadow hover:bg-blue-600">
               帳票にする
             </button>
         </div>
@@ -138,6 +172,13 @@ export default function NewDocument() {
             className="input w-full"
             placeholder="タイトル"
             type={"text"}
+            value={document.title}
+            onChange={(e) =>
+              setDocument((prev) => ({
+              ...prev,
+        title: e.target.value,
+      }))
+    }
             />
             </div>
 
@@ -147,6 +188,13 @@ export default function NewDocument() {
             className="input w-full"
             placeholder="発生日"
             type={"text"}
+            value={document.incident_date}
+            onChange={(e) =>
+            setDocument((prev) => ({
+            ...prev,
+            title: e.target.value,
+              }))
+            }
             />
           </div>
 
@@ -156,6 +204,13 @@ export default function NewDocument() {
             className="input w-full"
             placeholder="発生場所"
             type={"text"}
+            value={document.location}
+            onChange={(e) =>
+            setDocument((prev) => ({
+            ...prev,
+            title: e.target.value,
+              }))
+            }
             />
           </div>
         
@@ -165,6 +220,13 @@ export default function NewDocument() {
             className="input w-full"
             placeholder="発生内容"
             type={"text"}
+            value={document.incident}
+            onChange={(e) =>
+            setDocument((prev) => ({
+            ...prev,
+            title: e.target.value,
+              }))
+            }
             />
           </div>
 
@@ -175,6 +237,13 @@ export default function NewDocument() {
             className="input w-full"
             placeholder="原因"
             type={"text"}
+            value={document.cause}
+            onChange={(e) =>
+            setDocument((prev) => ({
+            ...prev,
+            title: e.target.value,
+              }))
+            }
             />
           </div>
 
@@ -184,6 +253,13 @@ export default function NewDocument() {
             className="input w-full"
             placeholder="対策する"
             type={"text"}
+            value={document.countermeasure}
+            onChange={(e) =>
+            setDocument((prev) => ({
+            ...prev,
+            title: e.target.value,
+              }))
+            }
             />
           </div>
 
