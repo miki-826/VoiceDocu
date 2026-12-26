@@ -15,6 +15,9 @@ export const useSpeechRecognition = (options?: SpeechRecognitionOptions) => {
   const [errorMessage, setErrorMessage] = useState<string>("");
 
   const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const baseRef = useRef("");
+  const canceledRef = useRef(false);
+  const [canCancel, setCanCancel] = useState(false);
   const maxTimerRef = useRef<number | null>(null);
   const silenceTimerRef = useRef<number | null>(null);
 
@@ -56,16 +59,18 @@ export const useSpeechRecognition = (options?: SpeechRecognitionOptions) => {
       startMaxTimer();
       startSilenceTimer();
       setListening(true);
+      setCanCancel(true);
       setStatus("connected");
       setErrorMessage("");
     };
 
     recognitionRef.current.onresult = (event: SpeechRecognitionEvent) => {
+      if (canceledRef.current) return;
       let fullTranscript = "";
       for (let i = 0; i < event.results.length; i++) {
         fullTranscript += event.results[i][0].transcript;
       }
-      setTranscript(fullTranscript);
+      setTranscript(baseRef.current + fullTranscript);
       startSilenceTimer();
     };
 
@@ -77,6 +82,7 @@ export const useSpeechRecognition = (options?: SpeechRecognitionOptions) => {
     };
 
     recognitionRef.current.onerror = (event: SpeechRecognitionErrorEvent) => {
+      if (event.error === "aborted") return;
       console.error("Speech recognition error:", event.error);
       setErrorMessage(event.message || event.error || "Speech recognition error");
       setStatus("error");
@@ -88,7 +94,8 @@ export const useSpeechRecognition = (options?: SpeechRecognitionOptions) => {
 
   const startListening = useCallback(() => {
     if (recognitionRef.current && !listening) {
-      setTranscript("");
+      baseRef.current = transcript.trim() ? transcript.trimEnd() + "\n" : "";
+      canceledRef.current = false;
       setStatus("connecting");
       setErrorMessage("");
       try {
@@ -98,15 +105,28 @@ export const useSpeechRecognition = (options?: SpeechRecognitionOptions) => {
         setErrorMessage("Failed to start speech recognition");
       }
     }
-  }, [listening]);
+  }, [listening, transcript]);
 
   const stopListening = useCallback(() => recognitionRef.current?.stop(), []);
-  const abortListening = useCallback(() => recognitionRef.current?.abort(), []);
-  const resetTranscript = useCallback(() => setTranscript(""), []);
+  const abortListening = useCallback(() => {
+  canceledRef.current = true;
+  recognitionRef.current?.abort();
+  setTranscript(baseRef.current);
+  setCanCancel(false);
+}, []);
+
+const editTranscript = useCallback((text: string) => {
+  setTranscript(text);
+  setCanCancel(false);
+}, []);
+
+const resetTranscript = useCallback(() => editTranscript(""), [editTranscript]);
 
   return {
     transcript,
     listening,
+    setTranscript: editTranscript,
+    canCancel,
     browserSupportsSpeechRecognition,
     startListening,
     stopListening,

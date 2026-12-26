@@ -79,7 +79,7 @@ const handleSave = async () => {
 
   // 二重保存防止
   if (saving) return;
-
+  
   // タイトルと帳票内容を分離
   const { title, ...content } = document;
 
@@ -133,11 +133,13 @@ const handleSave = async () => {
 
   const {
     transcript,
+    setTranscript,
     listening,
     browserSupportsSpeechRecognition,
     startListening,
     stopListening,
     abortListening,
+    canCancel,
     resetTranscript,
     status,
     errorMessage,
@@ -188,10 +190,11 @@ const handleSave = async () => {
               disabled={!browserSupportsSpeechRecognition || !listening}
               className="bg-blue-500 text-white py-2 px-4 rounded-md shadow hover:bg-blue-600"
             >
-              中断
+              取り消す
             </button>
             <button
-              onClick={resetTranscript}
+            onClick={abortListening}
+            disabled={!canCancel}
               className="bg-white-500 text-black py-2 px-4 rounded-md shadow hover:bg-gray-600"
             >
               クリア
@@ -226,7 +229,8 @@ const handleSave = async () => {
           <textarea
             className="h-40 w-full resize-none rounded-lg border-2 border-gray-500 p-3 font-mono text-sm"
             value={transcript}
-            readOnly
+            onChange={(e) => setTranscript(e.target.value)}
+            readOnly={listening}
             placeholder="ここに文字起こし結果が表示されます…"
           />
         </section>

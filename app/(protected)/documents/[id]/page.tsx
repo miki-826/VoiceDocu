@@ -133,14 +133,6 @@ const handleDelete = async () => {
 
 
 
-
-
-
-
-
-
-
-
   // 帳票表示
   return (
     <div className="mx-auto max-w-3xl">
