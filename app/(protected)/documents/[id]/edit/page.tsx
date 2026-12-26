@@ -23,6 +23,7 @@ const fields = [
 type Report = {
   title: string;
   content: Record<string, string>;
+  created_at: string;
   updated_at: string;
 };
 
@@ -69,7 +70,7 @@ function EditForm({ id }: { id: string }) {
       try {
         const { data, error } = await supabase
           .from("documents")
-          .select("title, content, updated_at")
+          .select("title, content, created_at, updated_at")
           .eq("id", id)
           .maybeSingle();
 
@@ -141,6 +142,11 @@ function EditForm({ id }: { id: string }) {
     // 既存のJSONBをコピー
     const content = { ...report.content };
 
+    // 報告者を反映
+    content.reporter = String(
+      form.get("reporter") ?? ""
+    ).trim();
+
     // 編集した内容を反映
     for (const [key] of fields) {
       content[key] = String(form.get(key) ?? "");
@@ -188,89 +194,230 @@ function EditForm({ id }: { id: string }) {
 
   // 入力欄の共通スタイル
   const inputClass =
-    "mt-1 min-h-11 w-full rounded-md border border-gray-400 bg-white px-3 py-2 focus:outline-2 focus:outline-blue-600";
+    "block w-full min-w-0 border-none bg-transparent p-3 outline-none hover:bg-blue-50 focus:bg-blue-50 focus:ring-2 focus:ring-inset focus:ring-blue-500";
+
+  // 見出しの共通スタイル
+  const thClass =
+    "border border-gray-500 bg-gray-100 p-3 align-middle font-bold";
+
+  // セルの共通スタイル
+  const tdClass =
+    "border border-gray-500 p-0";
 
   return (
     <form
       onSubmit={handleSave}
-      className="mx-auto max-w-3xl"
+      className="mx-auto max-w-4xl"
     >
-      <h1 className="mb-5 text-2xl font-bold">
-        帳票を編集
-      </h1>
 
-      <fieldset
-        disabled={saving}
-        className="space-y-4"
-      >
-
-        {/* タイトル */}
-        <label className="block">
-          タイトル（必須）
-
-          <input
-            name="title"
-            defaultValue={report.title}
-            required
-            className={inputClass}
-          />
-        </label>
-
-        {/* 帳票内容 */}
-        {fields.map(([key, label]) => {
-
-          const props = {
-            name: key,
-            defaultValue: report.content[key] ?? "",
-            className: inputClass,
-          };
-
-          return (
-            <label key={key} className="block">
-              {label}
-
-              {key === "incident_date" ||
-               key === "location" ? (
-                <input {...props} />
-              ) : (
-                <textarea
-                  {...props}
-                  rows={3}
-                />
-              )}
-
-            </label>
-          );
-        })}
-
-        {/* エラーメッセージ */}
-        {message && (
-          <p role="alert" className="text-red-700">
-            {message}
-          </p>
-        )}
+      <fieldset disabled={saving} className="min-w-0">
 
         {/* 操作ボタン */}
-        <div className="flex flex-wrap justify-end gap-3">
-
-          <button
-            type="button"
-            onClick={() => router.replace(detailUrl)}
-            className="min-h-11 rounded-md border px-4 hover:bg-gray-100"
-          >
-            キャンセル
-          </button>
+        <div className="mb-5 flex items-center gap-3">
 
           <button
             type="submit"
-            className="min-h-11 rounded-md bg-blue-600 px-4 text-white hover:bg-blue-700 disabled:opacity-60"
+            className="rounded-md bg-blue-600 px-5 py-3 font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60"
           >
             {saving ? "保存中…" : "変更を保存"}
           </button>
 
+          <button
+            type="button"
+            onClick={() => router.replace(detailUrl)}
+            className="rounded-md border border-gray-300 bg-white px-5 py-3 font-semibold text-gray-800 shadow-sm hover:bg-gray-100"
+          >
+            キャンセル
+          </button>
+
+          <span className="ml-auto rounded-md bg-blue-100 px-3 py-1 text-sm font-semibold text-blue-700">
+            編集中
+          </span>
+
         </div>
 
+        {/* エラーメッセージ */}
+        {message && (
+          <p
+            role="alert"
+            className="mb-4 rounded-md bg-red-50 p-3 text-red-700"
+          >
+            {message}
+          </p>
+        )}
+
+        {/* 帳票本体 */}
+        <article className="mb-4 border border-gray-400 bg-white p-4 text-gray-900 shadow-sm sm:p-8">
+
+          {/* 帳票タイトル・押印欄 */}
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+
+            <h1 className="text-2xl font-bold sm:text-3xl">
+              ヒヤリハット報告書
+            </h1>
+
+            {/* 押印欄 */}
+            <table className="w-56 table-fixed border-collapse text-center text-sm">
+
+              <thead>
+                <tr>
+                  <th className="border border-gray-500 py-1 font-normal">
+                    所長
+                  </th>
+
+                  <th className="border border-gray-500 py-1 font-normal">
+                    安全担当
+                  </th>
+
+                  <th className="border border-gray-500 py-1 font-normal">
+                    報告者
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr>
+                  <td className="h-14 border border-gray-500"></td>
+                  <td className="h-14 border border-gray-500"></td>
+                  <td className="h-14 border border-gray-500"></td>
+                </tr>
+              </tbody>
+
+            </table>
+
+          </div>
+
+          {/* 帳票内容 */}
+          <table className="w-full table-fixed border-collapse text-left text-sm sm:text-base">
+
+            {/* 各列の幅 */}
+            <colgroup>
+              <col className="w-[15%]" />
+              <col className="w-[35%]" />
+              <col className="w-[15%]" />
+              <col className="w-[35%]" />
+            </colgroup>
+
+            <tbody>
+
+              {/* タイトル */}
+              <tr>
+                <th className={thClass}>
+                  <label htmlFor="title">
+                    タイトル
+                  </label>
+                </th>
+
+                <td colSpan={3} className={tdClass}>
+                  <input
+                    id="title"
+                    name="title"
+                    defaultValue={report.title}
+                    required
+                    placeholder="タイトルを入力"
+                    className={`${inputClass} font-bold`}
+                  />
+                </td>
+              </tr>
+
+              {/* 報告者・作成日 */}
+              <tr>
+                <th className={thClass}>
+                  <label htmlFor="reporter">
+                    報告者
+                  </label>
+                </th>
+
+                <td className={tdClass}>
+                  <input
+                    id="reporter"
+                    name="reporter"
+                    defaultValue={report.content.reporter ?? ""}
+                    placeholder="氏名を入力"
+                    className={inputClass}
+                  />
+                </td>
+
+                <th className={thClass}>
+                  作成日
+                </th>
+
+                <td className="border border-gray-500 p-3">
+                  {new Date(report.created_at).toLocaleDateString(
+                    "ja-JP",
+                    {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                      weekday: "short",
+                      timeZone: "Asia/Tokyo",
+                    }
+                  )}
+                </td>
+              </tr>
+
+              {/* 発生日・発生場所・発生内容・原因・対策 */}
+              {fields.map(([key, label]) => {
+
+                const props = {
+                  id: key,
+                  name: key,
+                  defaultValue: report.content[key] ?? "",
+                  placeholder: `${label}を入力`,
+                };
+
+                return (
+                  <tr key={key}>
+
+                    {/* 項目名 */}
+                    <th className={thClass}>
+                      <label htmlFor={key}>
+                        {label}
+                      </label>
+                    </th>
+
+                    {/* 入力欄 */}
+                    <td
+                      colSpan={3}
+                      className={`${tdClass} align-top`}
+                    >
+
+                      {key === "incident_date" ||
+                       key === "location" ? (
+
+                        <input
+                          {...props}
+                          className={inputClass}
+                        />
+
+                      ) : (
+
+                        <textarea
+                          {...props}
+                          rows={3}
+                          className={`${inputClass} resize-y ${
+                            key === "incident"
+                              ? "min-h-36"
+                              : "min-h-24"
+                          }`}
+                        />
+
+                      )}
+
+                    </td>
+
+                  </tr>
+                );
+              })}
+
+            </tbody>
+
+          </table>
+
+        </article>
+
       </fieldset>
+
     </form>
   );
 }

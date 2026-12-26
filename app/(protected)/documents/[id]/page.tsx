@@ -2,11 +2,9 @@
 
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter, notFound } from "next/navigation";
 import AuthGuard from "@/src/auth/component/AuthGuard";
 import { supabase } from "@/src/utils/supabase";
-import { notFound } from "next/navigation";
-import { useRouter } from "next/navigation";
 
 // 帳票の表示項目
 const fields = [
@@ -20,18 +18,24 @@ const fields = [
 // 帳票の型定義
 type Report = {
   title: string;
-  content: Partial<Record<(typeof fields)[number][0], string>>;
+  created_at: string;
+  content: Partial<Record<(typeof fields)[number][0], string>> & {
+    reporter?: string;
+  };
+};
+
+// 印刷設定
+const handlePrint = (): void => {
+  window.print();
 };
 
 // 認証確認
 export default function DocumentDetailPage() {
   return (
     <AuthGuard>
-
       <Suspense fallback={<p role="status">読み込み中…</p>}>
         <DetailRoute />
       </Suspense>
-
     </AuthGuard>
   );
 }
@@ -45,147 +49,255 @@ function DetailRoute() {
 
 // 帳票詳細
 function DocumentDetail({ id }: { id: string }) {
-    const router = useRouter();
-  const [report, setReport] =
-    useState<Report | null>(null);
+  const router = useRouter();
 
+  const [report, setReport] = useState<Report | null>(null);
   const [message, setMessage] = useState("");
   const [isNotFound, setIsNotFound] = useState(false);
-useEffect(() => {
-  let active = true;
 
-  // 帳票データを取得
-  async function load() {
-    try {
-      const { data, error } = await supabase
-        .from("documents")
-        .select("title, content")
-        .eq("id", id)
-        .maybeSingle();
+  useEffect(() => {
+    let active = true;
 
-      if (!active) return;
+    // 帳票データを取得
+    async function load() {
+      try {
+        const { data, error } = await supabase
+          .from("documents")
+          .select("title, content, created_at")
+          .eq("id", id)
+          .maybeSingle();
 
-      // 通信・DBエラー
-      if (error) throw error;
+        if (!active) return;
 
-      // 帳票が存在しない場合
-      if (!data) {
-        setIsNotFound(true);
-        return;
-      }
+        // 通信・DBエラー
+        if (error) throw error;
 
-      // 帳票データを保存
-      setReport(data);
+        // 帳票が存在しない場合
+        if (!data) {
+          setIsNotFound(true);
+          return;
+        }
 
-    } catch {
-      if (active) {
-        setMessage(
-          "帳票を取得できません。再読み込みしてください。"
-        );
+        // 帳票データを保存
+        setReport(data);
+
+      } catch {
+        if (active) {
+          setMessage(
+            "帳票を取得できません。再読み込みしてください。"
+          );
+        }
       }
     }
+
+    void load();
+
+    return () => {
+      active = false;
+    };
+
+  }, [id]);
+
+  // 404ページを表示
+  if (isNotFound) {
+    notFound();
   }
 
-  void load();
-
-  return () => {
-    active = false;
-  };
-
-}, [id]);
-// 404ページを表示
-if (isNotFound) {
-  notFound();
-}
-
-// エラー表示
-if (message) {
-  return <p role="alert">{message}</p>;
-}
+  // エラー表示
+  if (message) {
+    return <p role="alert">{message}</p>;
+  }
 
   // 読み込み中
   if (!report) {
     return <p role="status">読み込み中…</p>;
   }
 
-// 帳票削除処理
-const handleDelete = async () => {
-  const confirmed = window.confirm(
-    "この帳票を削除しますか？\n削除した帳票は元に戻せません。"
-  );
+  // 帳票削除処理
+  const handleDelete = async () => {
+    const confirmed = window.confirm(
+      "この帳票を削除しますか？\n削除した帳票は元に戻せません。"
+    );
 
-  if (!confirmed) return;
+    if (!confirmed) return;
 
-  const { data, error } = await supabase
-    .from("documents")
-    .delete()
-    .eq("id", id)
-    .select("id");
+    const { data, error } = await supabase
+      .from("documents")
+      .delete()
+      .eq("id", id)
+      .select("id");
 
-  if (error || !data?.length) {
-    alert("帳票の削除に失敗しました");
-    return;
-  }
+    if (error || !data?.length) {
+      alert("帳票の削除に失敗しました");
+      return;
+    }
 
-  router.replace("/documents");
-};
-
-
-
+    router.replace("/documents");
+  };
 
   // 帳票表示
   return (
-    <div className="mx-auto max-w-3xl">
-        <div className="flex gap-3 mb-4">
-            <button className="bg-blue-500 text-white py-2 px-4 rounded-md shadow hover:bg-blue-600">
-              PDFで保存・印刷
-            </button>
-            <Link href={`/documents/${id}/edit`} className="bg-blue-500 text-white py-2 px-4 rounded-md shadow hover:bg-blue-600">
-              編集
-            </Link>
-            <button onClick={handleDelete} className="ml-auto bg-blue-500 text-white py-2 px-4 rounded-md shadow hover:bg-blue-600">
-              削除する
-            </button>
-        </div>
-    <article className="mx-auto max-w-3xl break-words mb-4">
+    <div className="mx-auto max-w-4xl print:max-w-none">
 
-      {/* タイトル */}
-      <h1 className="mb-4 text-2xl font-bold">
-        {report.title}
-      </h1>
+      {/* 操作ボタン */}
+      <div className="mb-5 flex items-center gap-3 print:hidden">
 
-      {/* 帳票内容 */}
-      <dl className="divide-y divide-gray-200 border-y border-gray-200">
+        <button
+          onClick={handlePrint}
+          className="rounded-md bg-blue-600 px-5 py-3 font-semibold text-white shadow-sm hover:bg-blue-700"
+        >
+          PDFで保存・印刷
+        </button>
 
-        {fields.map(([key, label]) => (
-          <div
-            key={key}
-            className="grid gap-1 py-4 sm:grid-cols-[8rem_1fr]"
-          >
-            <dt className="font-semibold text-gray-600">
-              {label}
-            </dt>
+        <Link
+          href={`/documents/${id}/edit`}
+          className="rounded-md border border-gray-300 bg-white px-5 py-3 font-semibold text-gray-800 shadow-sm hover:bg-gray-100"
+        >
+          編集
+        </Link>
 
-            <dd className="min-w-0 whitespace-pre-wrap">
-              {report.content[key] || "未入力"}
-            </dd>
-          </div>
-        ))}
+        <button
+          onClick={handleDelete}
+          className="ml-auto px-4 py-2 font-semibold text-blue-700 hover:text-red-600"
+        >
+          削除
+        </button>
 
-      </dl>
-
-    </article>
-
-            <div className="flex justify-end">
-    <Link
-        href="/documents"
-        className="flex justify-end min-h-11 rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-60">
-        帳票一覧に戻る
-      </Link>
       </div>
+
+      {/* 帳票本体 */}
+      <article className="mb-4 border border-gray-400 bg-white p-4 text-gray-900 shadow-sm sm:p-8 print:m-0 print:border-none print:p-2 print:shadow-none">
+
+        {/* 帳票タイトル・押印欄 */}
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+
+          <h1 className="text-2xl font-bold sm:text-3xl">
+            ヒヤリハット報告書
+          </h1>
+
+          {/* 押印欄 */}
+          <table className="w-56 table-fixed border-collapse text-center text-sm">
+
+            <thead>
+              <tr>
+                <th className="border border-gray-500 py-1 font-normal">
+                  所長
+                </th>
+
+                <th className="border border-gray-500 py-1 font-normal">
+                  安全担当
+                </th>
+
+                <th className="border border-gray-500 py-1 font-normal">
+                  報告者
+                </th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr>
+                <td className="h-14 border border-gray-500"></td>
+                <td className="h-14 border border-gray-500"></td>
+                <td className="h-14 border border-gray-500"></td>
+              </tr>
+            </tbody>
+
+          </table>
+
+        </div>
+
+        {/* 帳票内容 */}
+        <table className="w-full table-fixed border-collapse text-left text-sm sm:text-base print:text-sm print:[&_td]:p-2 print:[&_th]:p-2">
+
+          {/* 各列の幅 */}
+          <colgroup>
+            <col className="w-[15%]" />
+            <col className="w-[35%]" />
+            <col className="w-[15%]" />
+            <col className="w-[35%]" />
+          </colgroup>
+
+          <tbody>
+
+            {/* タイトル */}
+            <tr>
+              <th className="border border-gray-500 bg-gray-100 p-3 font-bold">
+                タイトル
+              </th>
+
+              <td
+                colSpan={3}
+                className="break-words border border-gray-500 p-3 font-bold"
+              >
+                {report.title}
+              </td>
+            </tr>
+
+            {/* 報告者・作成日 */}
+            <tr>
+              <th className="border border-gray-500 bg-gray-100 p-3 font-bold">
+                報告者
+              </th>
+
+              <td className="break-words border border-gray-500 p-3">
+                {report.content.reporter || ""}
+              </td>
+
+              <th className="border border-gray-500 bg-gray-100 p-3 font-bold">
+                作成日
+              </th>
+
+              <td className="border border-gray-500 p-3">
+                {new Date(report.created_at).toLocaleDateString("ja-JP", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                  weekday: "short",
+                  timeZone: "Asia/Tokyo",
+                })}
+              </td>
+            </tr>
+
+            {/* 発生日・発生場所・発生内容・原因・対策 */}
+            {fields.map(([key, label]) => (
+              <tr key={key} className="break-inside-avoid">
+
+                <th className="border border-gray-500 bg-gray-100 p-3 align-middle font-bold">
+                  {label}
+                </th>
+
+                <td
+                  colSpan={3}
+                  className={`break-words whitespace-pre-wrap border border-gray-500 p-3 ${
+                    key === "incident"
+                      ? "h-36 align-top"
+                      : key === "cause" || key === "countermeasure"
+                      ? "h-24 align-top"
+                      : "align-middle"
+                  }`}
+                >
+                  {report.content[key] || "未入力"}
+                </td>
+
+              </tr>
+            ))}
+
+          </tbody>
+
+        </table>
+
+      </article>
+
+      {/* 帳票一覧に戻る */}
+      <div className="flex justify-end print:hidden">
+        <Link
+          href="/documents"
+          className="min-h-11 rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+        >
+          帳票一覧に戻る
+        </Link>
+      </div>
+
     </div>
-
-
-
   );
 }
