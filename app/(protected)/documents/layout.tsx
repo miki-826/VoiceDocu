@@ -34,8 +34,7 @@ export default function DocumentsLayout({
             <Link href="/documents">帳票一覧</Link>
             <Link
               href="/documents/new"
-              className="rounded-lg bg-blue-600 px-4 py-2 font-bold text-white hover:bg-blue-700"
-            >
+              className="rounded-lg bg-blue-600 px-4 py-2 font-bold text-white hover:bg-blue-700">
               話して作成
             </Link>
           </nav>

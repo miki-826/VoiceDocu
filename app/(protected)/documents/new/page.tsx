@@ -236,7 +236,7 @@ const handleSave = async () => {
         </section>
           <div className="flex items-center gap-4 justify-between">
             <p className="text-xs text-gray-500">
-              ※ マイク権限が必要です。HTTPS での動作を推奨します（localhostは可）。
+              ※ マイク権限を許可して利用してください。
             </p>
             <button 
             onClick={generateReport}

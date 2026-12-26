@@ -16,6 +16,7 @@ type Report = {
     location?: string;
   };
   created_at?: string;
+  document_type: string;
 };
 
 export default function DocumentListPage() {
@@ -42,7 +43,7 @@ function DocumentList() {
       try {
         const { data, error } = await supabase
           .from("documents")
-          .select("id, title, content,created_at")
+          .select("id, title, content,created_at,document_type")
           .order("created_at", {
             ascending: false,
           });
@@ -113,7 +114,7 @@ if (reports.length === 0) {
       </h1>
 
       <ul className="divide-y divide-gray-200">
-        {reports.map(({ id, title, content ,created_at}) => (
+        {reports.map(({ id, title, content ,created_at,document_type}) => (
           <li key={id}>
             <Link 
               href={`/documents/${id}`}
@@ -124,6 +125,12 @@ if (reports.length === 0) {
               </h2>
 
               <p className="break-words text-sm text-gray-600">
+                {" 書類："}
+                  {document_type === "near_miss"
+                  ? "ヒヤリハット報告"
+                  : "その他"}
+              </p>
+              <p className="break-words text-sm text-gray-600">
                 {" 日付："}
                 {created_at
                   ? new Date(created_at).toLocaleDateString("ja-JP", {
@@ -133,8 +140,6 @@ if (reports.length === 0) {
                       timeZone: "Asia/Tokyo",
                     })
                   : "作成日不明"}
-              </p>
-              <p className="break-words text-sm text-gray-600">
                 {" 場所："}
                 {content.location || "場所未入力"}
               </p>
