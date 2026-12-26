@@ -1,11 +1,20 @@
 "use client";
 import { useState, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { useSpeechRecognition } from "@/src/hooks/useSpeechRecognition";
 import type { SpeechRecognitionOptions } from "@/src/types/SpeechRecognition";
+import { supabase } from "@/src/utils/supabase";
+import AuthGuard from "@/src/auth/component/AuthGuard";
 
+export default function NewDocumentPage() {
+  return (
+    <AuthGuard>
+      <NewDocument />
+    </AuthGuard>
+  );
+}
 
-
-export default function NewDocument() {
+function NewDocument() {
   // UI から渡すオプション（必要最低限）
   const lang = "ja-JP";
   const silenceTimeoutMs = 3000;
@@ -13,23 +22,39 @@ export default function NewDocument() {
 
 
   //文字起こしデータの送信 
-    const generateReport = async () => {
-    const response = await fetch("/api/generate", {
-      method: "POST",
-      headers: {
-        "Content-Type": "text/plain",
-      },
-      body: transcript,
-    });
+const generateReport = async () => {
+  // ログイン情報を取得
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
 
-    if (!response.ok) {
-      throw new Error("帳票の生成に失敗しました");
-    }
+  if (!session) {
+    window.location.replace("/");
+    return;
+  }
 
-    const data = await response.json();
-    setDocument(data);
-    console.log(data);
-  };
+  const response = await fetch("/api/generate", {
+    method: "POST",
+    headers: {
+      "Content-Type": "text/plain",
+      Authorization: `Bearer ${session.access_token}`,
+    },
+    body: transcript,
+  });
+
+  if (response.status === 401) {
+    window.location.replace("/");
+    return;
+  }
+
+  if (!response.ok) {
+    alert("帳票の生成に失敗しました");
+    return;
+  }
+
+  const data = await response.json();
+  setDocument(data);
+};
 
 
     const [document, setDocument] = useState({
@@ -40,6 +65,59 @@ export default function NewDocument() {
       cause: "",
       countermeasure: "",
   });
+
+  const router = useRouter();
+
+// 保存状態
+const [saving, setSaving] = useState(false);
+
+// 保存エラー
+const [saveError, setSaveError] = useState("");
+
+// 帳票保存処理
+const handleSave = async () => {
+
+  // 二重保存防止
+  if (saving) return;
+
+  // タイトルと帳票内容を分離
+  const { title, ...content } = document;
+
+  // タイトルの入力チェック
+  if (!title.trim()) {
+    setSaveError("タイトルを入力してください。");
+    return;
+  }
+
+  setSaving(true);
+  setSaveError("");
+
+  try {
+    // Supabaseに保存
+    const { error } = await supabase
+      .from("documents")
+      .insert({
+        title: title.trim(),
+        document_type: "near_miss",
+        content,
+        status: "completed",
+      });
+
+    if (error) throw error;
+
+  } catch {
+    setSaveError(
+      "保存できませんでした。ログイン状態と通信環境を確認してください。"
+    );
+
+    setSaving(false);
+    return;
+  }
+
+  // 保存成功後に帳票一覧へ移動
+  router.replace("/documents");
+};
+
 
   // 音声認識設定
   const options = useMemo<SpeechRecognitionOptions>(
@@ -192,7 +270,7 @@ export default function NewDocument() {
             onChange={(e) =>
             setDocument((prev) => ({
             ...prev,
-            title: e.target.value,
+            incident_date: e.target.value,
               }))
             }
             />
@@ -208,7 +286,7 @@ export default function NewDocument() {
             onChange={(e) =>
             setDocument((prev) => ({
             ...prev,
-            title: e.target.value,
+            location: e.target.value,
               }))
             }
             />
@@ -224,7 +302,7 @@ export default function NewDocument() {
             onChange={(e) =>
             setDocument((prev) => ({
             ...prev,
-            title: e.target.value,
+            incident: e.target.value,
               }))
             }
             />
@@ -241,7 +319,7 @@ export default function NewDocument() {
             onChange={(e) =>
             setDocument((prev) => ({
             ...prev,
-            title: e.target.value,
+            cause: e.target.value,
               }))
             }
             />
@@ -257,18 +335,32 @@ export default function NewDocument() {
             onChange={(e) =>
             setDocument((prev) => ({
             ...prev,
-            title: e.target.value,
+            countermeasure: e.target.value,
               }))
             }
             />
           </div>
 
-          <div className="flex justify-end gap-2">      
-            <button
-              className="bg-blue-500 text-white py-2 px-4 rounded-md shadow hover:bg-blue-600">
-              保存する
-            </button>          
-            </div>
+          <div className="flex flex-col items-end gap-2">
+
+        {/* エラー表示 */}
+        {saveError && (
+          <p role="alert" className="text-red-700">
+            {saveError}
+          </p>
+        )}
+
+        {/* 保存ボタン */}
+        <button
+          type="button"
+          onClick={handleSave}
+          disabled={saving}
+          className="min-h-11 rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-60"
+        >
+          {saving ? "保存中…" : "保存する"}
+        </button>
+
+      </div>
 
         </section>
 

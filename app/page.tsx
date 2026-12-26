@@ -1,33 +1,50 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { supabase } from "@/src/utils/supabase";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/src/auth/component/AuthProvider";
 
 export default function Home() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const router = useRouter();
+const router = useRouter();
+const auth = useAuth();
 
-    // ログインの関数
-    const doLogin = async (
-      e: React.SubmitEvent<HTMLFormElement>
-    ) => {
-      e.preventDefault();
+// ログイン済みなら帳票一覧へ
+useEffect(() => {
+  if (typeof auth === "object") {
+    router.replace("/documents");
+  }
+}, [auth, router]);
 
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
+// ログイン処理
+const doLogin = async (
+  e: React.SubmitEvent<HTMLFormElement>
+) => {
+  e.preventDefault();
 
-      if (error) {
-        alert(error.message);
-        return;
-      }
+  const { error } =
+    await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
 
-      console.log("ログイン成功:", data.user.id);
+  if (error) {
+    alert(error.message);
+  }
+};
 
-      router.push("/documents");
-    };
+// 認証確認中
+if (
+  auth === "checking" ||
+  typeof auth === "object"
+) {
+  return (
+    <p role="status">
+      ログイン状態を確認中…
+    </p>
+  );
+}
 
   return (
     <div className="bg-gray-100 min-h-screen flex flex-col items-center justify-center">
@@ -40,6 +57,11 @@ export default function Home() {
     <p className="block text-sm text-gray-900 mb-4">初めて使う方は、<a href = "/signup" className="text-blue-700"> 新規登録 </a></p>
 
     <form onSubmit={doLogin}>
+      {auth === "error" && (
+  <p role="alert" className="text-red-700">
+    認証に失敗しました。もう一度ログインしてください。
+  </p>
+)}
       <div className="mb-4">
         <label htmlFor="email" className="block text-sm font-medium text-gray-700">メールアドレス</label>
         <input
