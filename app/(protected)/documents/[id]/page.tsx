@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import AuthGuard from "@/src/auth/component/AuthGuard";
 import { supabase } from "@/src/utils/supabase";
 import { notFound } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 // 帳票の表示項目
 const fields = [
@@ -44,7 +45,7 @@ function DetailRoute() {
 
 // 帳票詳細
 function DocumentDetail({ id }: { id: string }) {
-
+    const router = useRouter();
   const [report, setReport] =
     useState<Report | null>(null);
 
@@ -102,19 +103,43 @@ if (message) {
   return <p role="alert">{message}</p>;
 }
 
-// 読み込み中
-if (!report) {
-  return <p role="status">読み込み中…</p>;
-}
-  // エラー表示
-  if (message) {
-    return <p role="alert">{message}</p>;
-  }
-
   // 読み込み中
   if (!report) {
     return <p role="status">読み込み中…</p>;
   }
+
+// 帳票削除処理
+const handleDelete = async () => {
+  const confirmed = window.confirm(
+    "この帳票を削除しますか？\n削除した帳票は元に戻せません。"
+  );
+
+  if (!confirmed) return;
+
+  const { data, error } = await supabase
+    .from("documents")
+    .delete()
+    .eq("id", id)
+    .select("id");
+
+  if (error || !data?.length) {
+    alert("帳票の削除に失敗しました");
+    return;
+  }
+
+  router.replace("/documents");
+};
+
+
+
+
+
+
+
+
+
+
+
 
   // 帳票表示
   return (
@@ -126,7 +151,7 @@ if (!report) {
             <Link href={`/documents/${id}/edit`} className="bg-blue-500 text-white py-2 px-4 rounded-md shadow hover:bg-blue-600">
               編集
             </Link>
-            <button className="ml-auto bg-blue-500 text-white py-2 px-4 rounded-md shadow hover:bg-blue-600">
+            <button onClick={handleDelete} className="ml-auto bg-blue-500 text-white py-2 px-4 rounded-md shadow hover:bg-blue-600">
               削除する
             </button>
         </div>

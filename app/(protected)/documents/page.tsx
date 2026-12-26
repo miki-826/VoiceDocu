@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import AuthGuard from "@/src/auth/component/AuthGuard";
 import { supabase } from "@/src/utils/supabase";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 
 
 // 帳票一覧の型定義
@@ -84,10 +83,27 @@ function DocumentList() {
     );
   }
 
-  // 帳票が存在しない場合
-  if (reports.length === 0) {
-    notFound();
-  }
+// 帳票が存在しない場合
+if (reports.length === 0) {
+  return (
+    <div className="flex flex-col items-center justify-center py-20">
+      <h2 className="text-xl font-bold text-gray-800">
+        まだ帳票がありません
+      </h2>
+
+      <p className="mt-2 text-sm text-gray-500">
+        音声入力で最初の帳票を作成しましょう。
+      </p>
+
+      <Link
+        href="/documents/new"
+        className="mt-6 rounded-md bg-blue-600 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-blue-700"
+      >
+        ＋ 帳票を作成
+      </Link>
+    </div>
+  );
+}
 
   // 帳票一覧表示
   return (

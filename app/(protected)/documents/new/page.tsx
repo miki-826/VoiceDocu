@@ -236,6 +236,7 @@ const handleSave = async () => {
             </p>
             <button 
             onClick={generateReport}
+            disabled={listening || !transcript.trim()}
             className="bg-blue-500 text-white py-2 px-4 rounded-md shadow hover:bg-blue-600">
               帳票にする
             </button>
