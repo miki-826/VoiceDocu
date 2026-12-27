@@ -5,10 +5,13 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/src/auth/component/AuthProvider";
 
 export default function Home() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+const [email, setEmail] = useState("");
+const [password, setPassword] = useState("");
 const router = useRouter();
 const auth = useAuth();
+
+//セッション設定用のボタン
+const [rememberMe, setRememberMe] = useState(false);
 
 // ログイン済みなら帳票一覧へ
 useEffect(() => {
@@ -22,6 +25,10 @@ const doLogin = async (
   e: React.SubmitEvent<HTMLFormElement>
 ) => {
   e.preventDefault();
+  
+  
+  //ローカルストレージへログイン保持を保存
+  localStorage.setItem("rememberMe", String(rememberMe));
 
   const { error } =
     await supabase.auth.signInWithPassword({
@@ -127,7 +134,7 @@ if (
       </div>
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center">
-          <input type="checkbox" id="remember" name="remember" className="h-4 w-4 accent-blue-500" />
+          <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} id="remember" name="remember" className="h-4 w-4 accent-blue-500" />
           <label htmlFor="remember" className="ml-2 block text-sm text-gray-900">ログイン状態を保持</label>
         </div>
       </div>

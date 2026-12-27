@@ -249,10 +249,9 @@ const handleSave = async () => {
               帳票にする
             </button>
         </div>
-      </div>
 
       {/* 帳票入力欄 */}
-        <section className="rounded-xl border-2 border-gray-500 p-4 flex flex-col gap-4">
+        <section className="w-full rounded-xl border-2 border-gray-500 p-4">
           <div>
             <h2 className="mb-1 font-semibold">タイトル</h2>
             <input
@@ -264,8 +263,8 @@ const handleSave = async () => {
               setDocument((prev) => ({
               ...prev,
         title: e.target.value,
-      }))
-    }
+          }))
+        }
             />
             </div>
 
@@ -367,12 +366,10 @@ const handleSave = async () => {
           className="min-h-11 rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-60"
         >
           {saving ? "保存中…" : "保存する"}
-        </button>
-
-      </div>
-
+          </button>
+        </div>
         </section>
-
+      </div>
     </div>
   );
 }
