@@ -9,6 +9,7 @@ import {
 
 import AuthGuard from "@/src/auth/component/AuthGuard";
 import { supabase } from "@/src/utils/supabase";
+import Loading from '@/src/components/ui/Load';
 
 // 帳票の編集項目
 const fields = [
@@ -109,9 +110,7 @@ function EditForm({ id }: { id: string }) {
 
   // 読み込み中・取得失敗
   if (!report) {
-    return message
-      ? <p role="alert">{message}</p>
-      : <p role="status">読み込み中…</p>;
+      return <Loading />;
   }
 
   // 詳細画面のURL
