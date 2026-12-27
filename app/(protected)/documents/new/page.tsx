@@ -111,9 +111,12 @@ const handleSave = async () => {
     );
 
     setSaving(false);
-    resetTranscript();
     return;
   }
+
+  // ここから保存成功時の処理
+  setSaving(false);
+  resetTranscript();
 
   // 保存成功後に帳票一覧へ移動
   router.replace("/documents");
