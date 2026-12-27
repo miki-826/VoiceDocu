@@ -251,7 +251,7 @@ const handleSave = async () => {
         </div>
 
       {/* 帳票入力欄 */}
-        <section className="w-full rounded-xl border-2 border-gray-500 p-4">
+        <section className="w-full rounded-xl border-2 border-gray-500 p-4 flex flex-col gap-4">
           <div>
             <h2 className="mb-1 font-semibold">タイトル</h2>
             <input
