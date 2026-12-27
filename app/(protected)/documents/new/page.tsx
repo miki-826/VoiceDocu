@@ -111,6 +111,7 @@ const handleSave = async () => {
     );
 
     setSaving(false);
+    resetTranscript();
     return;
   }
 
