@@ -346,7 +346,7 @@ const handleSave = async () => {
             }
             />
           </div>
-
+        </section>
           <div className="flex flex-col items-end gap-2">
 
         {/* エラー表示 */}
@@ -366,7 +366,6 @@ const handleSave = async () => {
           {saving ? "保存中…" : "保存する"}
           </button>
         </div>
-        </section>
       </div>
     </div>
   );
