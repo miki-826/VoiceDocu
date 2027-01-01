@@ -56,6 +56,14 @@ export async function POST(request: Request) {
       );
     }
 
+    //API制限確認
+    if (data.user.app_metadata?.permission !== 1) {
+  return Response.json(
+    { error: "AI生成APIの利用権限がありません" },
+    { status: 403 }
+  );
+}
+
     // 4. OpenAIで帳票を生成
     const client = new OpenAI({
       apiKey: process.env.OPENAI_API_KEY,

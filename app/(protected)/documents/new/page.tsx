@@ -5,6 +5,8 @@ import { useSpeechRecognition } from "@/src/hooks/useSpeechRecognition";
 import type { SpeechRecognitionOptions } from "@/src/types/SpeechRecognition";
 import { supabase } from "@/src/utils/supabase";
 import AuthGuard from "@/src/auth/component/AuthGuard";
+import Loading from '@/src/components/ui/Load';
+
 
 export default function NewDocumentPage() {
   return (
