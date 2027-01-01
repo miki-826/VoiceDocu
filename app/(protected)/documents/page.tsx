@@ -177,13 +177,13 @@ function DocumentList() {
         )}
       </ul>
 
-      {/* ページング */}
+      {/* ページめくり */}
       {totalPages > 1 && (
         <nav
           aria-label="帳票一覧のページ切り替え"
           className="mt-8 flex flex-wrap items-center justify-center gap-2"
         >
-          {/* 前へ */}
+
           <button
             type="button"
             disabled={currentPage === 1}
@@ -193,7 +193,6 @@ function DocumentList() {
             ← 前へ
           </button>
 
-          {/* ページ番号 */}
           {Array.from({ length: totalPages }, (_, index) => {
             const pageNumber = index + 1;
 
@@ -216,7 +215,6 @@ function DocumentList() {
             );
           })}
 
-          {/* 次へ */}
           <button
             type="button"
             disabled={currentPage === totalPages}

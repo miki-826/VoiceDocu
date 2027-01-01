@@ -25,6 +25,7 @@ function NewDocument() {
 
   //文字起こしデータの送信 
 const generateReport = async () => {
+
   // ログイン情報を取得
   const {
     data: { session },
@@ -116,11 +117,9 @@ const handleSave = async () => {
     return;
   }
 
-  // ここから保存成功時の処理
   setSaving(false);
   resetTranscript();
 
-  // 保存成功後に帳票一覧へ移動
   router.replace("/documents");
 };
 
@@ -169,15 +168,14 @@ const handleSave = async () => {
           {!browserSupportsSpeechRecognition && (
             <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">
               お使いのブラウザは Web Speech API（SpeechRecognition）をサポートしていません。
-              Chrome系ブラウザでお試しください。
             </p>
           )}
 
-        {/* コントロール */}
         <section className="rounded-xl border-2 border-gray-500  p-4 ">
-          <h2 className="mb-3 font-semibold">コントロール</h2>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
+          <h2 className="mb-3 font-semibold">操作画面</h2>
+          <div className="flex items-center gap-2 justify-between">
+            <div className="flex gap-4">
+              <button
               onClick={startListening}
               disabled={!browserSupportsSpeechRecognition || listening}
               className="bg-blue-500 text-white py-2 px-4 rounded-md shadow hover:bg-blue-600"
@@ -206,10 +204,7 @@ const handleSave = async () => {
               クリア
             </button>
           </div>
-
-          {/* ステータス表示 */}
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-            <span
+          <span
               className={
                 "rounded-full px-3 py-1 " +
                 (listening
@@ -219,8 +214,9 @@ const handleSave = async () => {
             >
               {listening ? "リスニング中" : "待機中"}
             </span>
-            <span className="text-gray-500">Lang: {lang}</span>
           </div>
+
+
 
           {errorMessage && (
             <p className="mt-2 rounded-md bg-red-50 p-3 text-sm text-red-700">
@@ -231,7 +227,7 @@ const handleSave = async () => {
 
         {/* 結果 */}
         <section className="rounded-xl border-2 border-gray-500 p-4">
-          <h2 className="mb-3 font-semibold">結果（Transcript）</h2>
+          <h2 className="mb-3 font-semibold">文字起こし結果</h2>
           <textarea
             className="h-40 w-full resize-none rounded-lg border-2 border-gray-500 p-3 font-mono text-sm"
             value={transcript}

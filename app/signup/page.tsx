@@ -5,7 +5,7 @@ import { supabase } from "@/src/utils/supabase";
 
 
 export default function Home() {
-    const [email, setEmail] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   const doRegister = async (
@@ -38,7 +38,7 @@ export default function Home() {
 
       <h1 className="text-blue-700 text-2xl mb-4">VoiceDocu</h1>
       
-  <div className="bg-white p-8 rounded-lg shadow-lg w-96">
+  <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-96">
     <h2 className="text-2xl font-bold mb-6 text-center text-gray-800">新規登録</h2>
 
     <p className="block text-sm text-gray-900 mb-4">登録済みの方は、<a href = "/" className="text-blue-700"> ログイン </a></p>
